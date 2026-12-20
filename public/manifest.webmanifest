@@ -1,0 +1,17 @@
+{
+  "name": "My Life Planner",
+  "short_name": "Life Planner",
+  "description": "A calm, considered space for planning your life.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f5f5ee",
+  "theme_color": "#f5f5ee",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
