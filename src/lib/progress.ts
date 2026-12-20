@@ -5,7 +5,7 @@ import type { FinanceData, FocusTimerState, GrowthData, PlannerGoal, StudyData }
 export const progressCategories = ["tasks", "deadlines", "projects", "habits", "study", "fitness", "goals", "health", "journal", "finance", "reading"] as const;
 export type ProgressCategory = typeof progressCategories[number];
 export type ThemeMode = "light" | "dark" | "system";
-export type AccentPreset = "sage" | "lavender" | "rose" | "blue" | "teal" | "neutral";
+export type AccentPreset = "sage" | "lavender" | "rose" | "ocean" | "teal" | "terracotta" | "graphite" | "violet";
 
 export interface PlannerPreferences {
   theme: ThemeMode;

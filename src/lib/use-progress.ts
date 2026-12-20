@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { useLocalStorageState } from "@/lib/use-local-storage";
 import type { HabitRecord, HealthData, JournalEntry, Workout } from "@/lib/lifestyle-types";
 import { seedDeadlines, seedProjects, seedTasks, type Deadline, type PlannerTask, type Project } from "@/lib/planner-types";
@@ -26,6 +27,14 @@ export function useProgressData() {
   const [finance] = useLocalStorageState<FinanceData>("phase4-finance", emptyFinance);
   const [growth] = useLocalStorageState<GrowthData>("phase4-growth", emptyGrowth);
   const [preferences, setPreferences] = useLocalStorageState<PlannerPreferences>("phase5-preferences", defaultPreferences());
+  useEffect(() => {
+    const sync = (event: Event) => {
+      const next = (event as CustomEvent<PlannerPreferences>).detail;
+      if (next) setPreferences(next);
+    };
+    window.addEventListener("planner-preferences-change", sync);
+    return () => window.removeEventListener("planner-preferences-change", sync);
+  }, [setPreferences]);
   const data: ProgressData = { tasks, deadlines, projects, habits, health, workouts, journal, goals, study, timer, finance, growth };
   return { data, preferences, setPreferences };
 }

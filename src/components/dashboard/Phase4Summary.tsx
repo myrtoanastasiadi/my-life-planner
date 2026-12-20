@@ -44,8 +44,8 @@ export function Phase4Summary({ navigate }: { navigate: (section: string) => voi
 }
 
 function SummaryCard({ icon: Icon, label, value, detail, onClick }: { icon: typeof Target; label: string; value: string; detail: string; onClick: () => void }) {
-  return <button onClick={onClick} className="group min-w-0 rounded-2xl border border-border bg-white p-4 text-left soft-shadow transition-colors hover:border-[#cbd4c6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#84947d]">
-    <div className="flex items-center justify-between"><span className="grid size-8 place-items-center rounded-xl bg-[#eef1eb] text-[#788873]"><Icon size={15} /></span><ArrowRight size={14} className="text-[#aaa9a1] transition-transform group-hover:translate-x-0.5" /></div>
-    <p className="mt-3 text-[9px] font-semibold tracking-[.12em] text-muted-foreground">{label}</p><p className="mt-1 truncate text-sm font-semibold text-[#393a35]">{value}</p><p className="mt-1 line-clamp-2 min-h-7 text-[9px] leading-relaxed text-muted-foreground">{detail}</p>
+  return <button onClick={onClick} className="group min-w-0 rounded-2xl border border-border bg-card p-4 text-left soft-shadow transition-colors hover:border-[#cbd4c6] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#84947d]">
+    <div className="flex items-center justify-between"><span className="grid size-8 place-items-center rounded-xl bg-[#eef1eb] text-primary"><Icon size={15} /></span><ArrowRight size={14} className="text-[#aaa9a1] transition-transform group-hover:translate-x-0.5" /></div>
+    <p className="mt-3 text-[9px] font-semibold tracking-[.12em] text-muted-foreground">{label}</p><p className="mt-1 truncate text-sm font-semibold text-foreground">{value}</p><p className="mt-1 line-clamp-2 min-h-7 text-[9px] leading-relaxed text-muted-foreground">{detail}</p>
   </button>;
 }
