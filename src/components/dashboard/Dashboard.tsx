@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Workspace } from "@/components/workspace/Workspace";
 import { LifestyleSummary } from "@/components/dashboard/LifestyleSummary";
+import { Phase4Summary } from "@/components/dashboard/Phase4Summary";
 import { seedHabits } from "@/components/lifestyle/LifestyleWorkspace";
 import { useLocalStorageState } from "@/lib/use-local-storage";
 import type { HabitRecord } from "@/lib/lifestyle-types";
@@ -121,6 +122,7 @@ export function Dashboard() {
         </section>
 
         <LifestyleSummary navigate={selectNavigation} />
+        <Phase4Summary navigate={selectNavigation} />
         <footer className="mt-8 flex items-center justify-center gap-2 text-[11px] text-[#9a9992]"><Flower2 size={13} /> One thing at a time is still progress.</footer>
         </> : <Workspace section={active} />}
       </main>
@@ -139,7 +141,7 @@ function SidebarNavigation({ active, onSelect }: { active: string; onSelect: (la
 function MobileNavigation({ active, onSelect }: { active: string; onSelect: (label: string) => void }) {
   const [moreOpen, setMoreOpen] = useState(false);
   const items = [{ label: "Dashboard", icon: House }, { label: "Calendar", icon: CalendarDays }, { label: "Tasks", icon: ListTodo }, { label: "Habits", icon: Sparkles }, { label: "More", icon: Menu }];
-  const moreItems = ["Deadlines", "Projects", "Health", "Fitness", "Journal", "Personal Growth", "Settings"];
+  const moreItems = ["Deadlines", "Projects", "Health", "Fitness", "Journal", "Goals", "Studies & Work", "Finance", "Personal Growth", "Settings"];
   return <><nav aria-label="Mobile navigation" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-white/95 px-1 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-lg lg:hidden">{items.map(({ label, icon: Icon }) => <button key={label} onClick={() => label === "More" ? setMoreOpen((open) => !open) : onSelect(label)} aria-current={active === label ? "page" : undefined} aria-expanded={label === "More" ? moreOpen : undefined} className={`flex min-h-12 flex-col items-center justify-center gap-1 text-[9px] ${active === label ? "font-semibold text-[#64765e]" : "text-[#93918c]"}`}><Icon size={18} strokeWidth={active === label ? 2.2 : 1.7} />{label}</button>)}</nav>{moreOpen && <div className="fixed inset-x-3 bottom-[76px] z-40 grid grid-cols-2 gap-1 rounded-2xl border border-border bg-white p-2 soft-shadow lg:hidden">{moreItems.map((label) => <button key={label} onClick={() => { onSelect(label); setMoreOpen(false); }} className={`rounded-xl px-3 py-2.5 text-left text-[10px] ${active === label ? "bg-[#e8ede5] font-semibold text-[#52634c]" : "text-[#777771] hover:bg-[#f3f2ee]"}`}>{label}</button>)}</div>}</>;
 }
 

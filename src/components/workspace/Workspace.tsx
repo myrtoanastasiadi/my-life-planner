@@ -7,6 +7,7 @@ import {
   Project, ProjectStatus, projectColors, seedDeadlines, seedEvents, seedProjects, seedTasks, Subtask, TaskStatus, taskStatuses,
 } from "@/lib/planner-types";
 import { LifestyleWorkspace } from "@/components/lifestyle/LifestyleWorkspace";
+import { Phase4Workspace } from "@/components/workspace/Phase4Workspace";
 import { useLocalStorageState } from "@/lib/use-local-storage";
 
 const iso = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
@@ -30,6 +31,7 @@ export function Workspace({ section }: WorkspaceProps) {
   if (section === "Deadlines") return <DeadlinesPage deadlines={deadlines} setDeadlines={setDeadlines} projects={projects} tasks={tasks} />;
   if (section === "Projects") return <ProjectsPage projects={projects} setProjects={setProjects} tasks={tasks} deadlines={deadlines} />;
   if (["Habits", "Health", "Fitness", "Journal"].includes(section)) return <LifestyleWorkspace section={section as "Habits" | "Health" | "Fitness" | "Journal"} />;
+  if (["Goals", "Studies & Work", "Finance", "Personal Growth"].includes(section)) return <Phase4Workspace section={section} projects={projects} tasks={tasks} />;
   return <section className="rounded-2xl border border-border bg-white p-8 text-center soft-shadow"><p className="serif-heading text-3xl">{section}</p><p className="mt-2 text-sm text-muted-foreground">This personal space is ready to take shape in a later phase.</p></section>;
 }
 
@@ -43,14 +45,14 @@ export function Panel({ children, className = "" }: { children: React.ReactNode;
 export function SelectField({ label, value, options, onChange }: { label: string; value: string; options: string[]; onChange: (value: string) => void }) {
   return <label><span className={labelClass}>{label}</span><select className={inputClass} value={value} onChange={(event) => onChange(event.target.value)}>{options.map((option) => <option key={option} value={option}>{option || "None"}</option>)}</select></label>;
 }
-function RelationSelect({ label, value, options, onChange }: { label: string; value: string; options: Array<{ id: string; name: string }>; onChange: (value: string) => void }) {
+export function RelationSelect({ label, value, options, onChange }: { label: string; value: string; options: Array<{ id: string; name: string }>; onChange: (value: string) => void }) {
   return <label><span className={labelClass}>{label}</span><select className={inputClass} value={value} onChange={(event) => onChange(event.target.value)}><option value="">None</option>{options.map((option) => <option key={option.id} value={option.id}>{option.name}</option>)}</select></label>;
 }
 export function TextField({ label, value, onChange, type = "text", placeholder = "", required = false }: { label: string; value: string; onChange: (value: string) => void; type?: string; placeholder?: string; required?: boolean }) {
   return <label><span className={labelClass}>{label}</span><input required={required} type={type} value={value} placeholder={placeholder} onChange={(event) => onChange(event.target.value)} className={inputClass} /></label>;
 }
-export function TextArea({ label, value, onChange, placeholder = "" }: { label: string; value: string; onChange: (value: string) => void; placeholder?: string }) {
-  return <label className="block"><span className={labelClass}>{label}</span><textarea value={value} placeholder={placeholder} onChange={(event) => onChange(event.target.value)} className="min-h-20 w-full resize-y rounded-xl border border-border bg-[#fcfbf9] px-3 py-2.5 text-xs outline-none focus:border-[#a8b5a0] focus:ring-2 focus:ring-[#a8b5a0]/20" /></label>;
+export function TextArea({ label, value, onChange, placeholder = "", required = false }: { label: string; value: string; onChange: (value: string) => void; placeholder?: string; required?: boolean }) {
+  return <label className="block"><span className={labelClass}>{label}</span><textarea required={required} value={value} placeholder={placeholder} onChange={(event) => onChange(event.target.value)} className="min-h-20 w-full resize-y rounded-xl border border-border bg-[#fcfbf9] px-3 py-2.5 text-xs outline-none focus:border-[#a8b5a0] focus:ring-2 focus:ring-[#a8b5a0]/20" /></label>;
 }
 export function Modal({ title, children, onClose, wide = false }: { title: string; children: React.ReactNode; onClose: () => void; wide?: boolean }) {
   useEffect(() => { const close = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); }; window.addEventListener("keydown", close); return () => window.removeEventListener("keydown", close); }, [onClose]);
