@@ -39,6 +39,7 @@
   --foreground: #343434;
   --muted-text: #888782;
   --border: #eae8e3;
+  --accent: #87977f;
   --font-dm-sans: "DM Sans";
   --font-cormorant: "Cormorant Garamond";
 }
@@ -54,6 +55,26 @@ button { cursor: pointer; }
 .serif-heading { font-family: var(--font-serif); font-weight: 500; letter-spacing: -.025em; }
 .thin-scrollbar { scrollbar-width: thin; scrollbar-color: #dedbd4 transparent; }
 .water-ring { background: conic-gradient(#93a78c var(--progress), #eeece7 0); }
+
+.dark {
+  color-scheme: dark;
+  --background: #191b19;
+  --surface: #242724;
+  --foreground: #efefe9;
+  --muted-text: #b1b4ad;
+  --border: #3a3e39;
+  --sage: #93a889;
+}
+.dark body { background: var(--background); color: var(--foreground); }
+.dark [class~="bg-white"], .dark [class~="bg-white/95"] { background-color: var(--surface) !important; }
+.dark [class*="bg-[#fcfbf9]"], .dark [class*="bg-[#faf9f7]"], .dark [class*="bg-[#fbfaf7]"], .dark [class*="bg-[#f7f6f2]"], .dark [class*="bg-[#f5f4f0]"], .dark [class*="bg-[#f3f2ee]"], .dark [class*="bg-[#f1f0eb]"], .dark [class*="bg-[#f0efeb]"], .dark [class*="bg-[#eeede8]"], .dark [class*="bg-[#e8ede5]"], .dark [class*="bg-[#efeee9]"] { background-color: #2b2e2b !important; }
+.dark [class*="bg-[#75866f]"], .dark [class*="bg-[#778a70]"], .dark [class*="bg-[#64765e]"] { background-color: var(--accent) !important; }
+.dark [class*="text-[#343434]"], .dark [class*="text-[#393a35]"], .dark [class*="text-[#55554f]"], .dark [class*="text-[#696860]"], .dark [class*="text-[#65645e]"], .dark [class*="text-[#777771]"], .dark [class*="text-[#74736c]"], .dark [class*="text-[#77756d]"] { color: #e5e6df !important; }
+.dark input, .dark textarea, .dark select { color: var(--foreground); background-color: #202320; border-color: var(--border); }
+.dark .soft-shadow { box-shadow: 0 2px 8px rgb(0 0 0 / 14%), 0 12px 30px rgb(0 0 0 / 12%); }
+[data-theme-preset="classic"] { --radius-lg: .8rem; --radius-xl: 1rem; }
+[data-theme-preset="contrast"] { --border: #d3d1ca; }
+.dark[data-theme-preset="contrast"] { --border: #565b55; --muted-text: #c3c6be; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }

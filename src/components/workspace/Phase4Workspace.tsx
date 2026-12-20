@@ -7,8 +7,9 @@ import type { Assignment, BucketItem, BookStatus, Course, Exam, FinanceData, Foc
 import { useLocalStorageState } from "@/lib/use-local-storage";
 import Image from "next/image";
 import { Button, Empty, Modal, PageHeading, Panel, RelationSelect, SelectField, TextArea, TextField } from "@/components/workspace/Workspace";
+import { localDateKey } from "@/lib/progress";
 
-const today = "2026-12-20";
+const today = localDateKey();
 const dateOffset = (amount: number) => { const date = new Date(today + "T12:00:00"); date.setDate(date.getDate() + amount); return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-"); };
 const id = () => String(Date.now()) + "-" + Math.random().toString(36).slice(2, 8);
 const money = (cents: number, currency = "EUR") => new Intl.NumberFormat("en", { style: "currency", currency }).format(cents / 100);

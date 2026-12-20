@@ -5,7 +5,7 @@ import { useLocalStorageState } from "@/lib/use-local-storage";
 import type { HabitRecord, HealthData, JournalEntry, Workout } from "@/lib/lifestyle-types";
 import { initialHealth, seedHabits, seedJournal, seedWorkouts } from "@/components/lifestyle/LifestyleWorkspace";
 
-const today = () => "2026-12-20";
+const today = () => { const date = new Date(); return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-"); };
 export function LifestyleSummary({ navigate }: { navigate: (section: string) => void }) {
   const [habits] = useLocalStorageState<HabitRecord[]>("phase3-habits", seedHabits);
   const [health] = useLocalStorageState<HealthData>("phase3-health", initialHealth);

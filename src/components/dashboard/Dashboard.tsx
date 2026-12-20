@@ -4,14 +4,17 @@ import { useEffect, useState } from "react";
 import { Workspace } from "@/components/workspace/Workspace";
 import { LifestyleSummary } from "@/components/dashboard/LifestyleSummary";
 import { Phase4Summary } from "@/components/dashboard/Phase4Summary";
+import { AppearanceController } from "@/components/workspace/ProgressWorkspace";
 import { seedHabits } from "@/components/lifestyle/LifestyleWorkspace";
 import { useLocalStorageState } from "@/lib/use-local-storage";
+import { calculateDailyProgress, localDateKey as getLocalDateKey } from "@/lib/progress";
+import { useProgressData } from "@/lib/use-progress";
 import type { HabitRecord } from "@/lib/lifestyle-types";
 import {
   ArrowRight, Bell, BookOpen, BriefcaseBusiness,
   CalendarDays, Check, ChevronDown, CircleHelp, Clock3,
   Dumbbell, Flower2, Heart, House, Leaf, ListTodo, Menu, MoreHorizontal, Plus,
-  Search, Settings, Sparkles, Target, Users, Wallet, X,
+  ChartNoAxesCombined, Search, Settings, Sparkles, Sun, Target, Users, Wallet, X,
   type LucideIcon,
 } from "lucide-react";
 
@@ -22,7 +25,7 @@ const navigation: NavigationItem[] = [
   { group: "OVERVIEW", label: "Dashboard", icon: House }, { group: "OVERVIEW", label: "Calendar", icon: CalendarDays },
   { group: "ORGANIZE", label: "Tasks", icon: ListTodo }, { group: "ORGANIZE", label: "Deadlines", icon: Clock3 }, { group: "ORGANIZE", label: "Projects", icon: BriefcaseBusiness },
   { group: "LIFESTYLE", label: "Habits", icon: Sparkles }, { group: "LIFESTYLE", label: "Health", icon: Heart }, { group: "LIFESTYLE", label: "Fitness", icon: Dumbbell }, { group: "LIFESTYLE", label: "Journal", icon: BookOpen },
-  { group: "PERSONAL", label: "Goals", icon: Target }, { group: "PERSONAL", label: "Studies & Work", icon: BriefcaseBusiness }, { group: "PERSONAL", label: "Finance", icon: Wallet }, { group: "PERSONAL", label: "Personal Growth", icon: Flower2 },
+  { group: "PERSONAL", label: "Goals", icon: Target }, { group: "PERSONAL", label: "Studies & Work", icon: BriefcaseBusiness }, { group: "PERSONAL", label: "Finance", icon: Wallet }, { group: "PERSONAL", label: "Personal Growth", icon: Flower2 }, { group: "PERSONAL", label: "Statistics", icon: ChartNoAxesCombined },
 ];
 
 const initialTasks: Task[] = [
@@ -51,9 +54,6 @@ function useStored<T>(key: string, fallback: T) {
   useEffect(() => { if (ready) window.localStorage.setItem(key, JSON.stringify(value)); }, [key, ready, value]);
   return [value, setValue] as const;
 }
-const dateLabel = "Sunday, December 20";
-const localDateKey = "2026-12-20";
-
 export function Dashboard() {
   const [active, setActive] = useState("Dashboard");
   const [tasks, setTasks] = useStored<Task[]>("planner-tasks", initialTasks);
@@ -67,11 +67,16 @@ export function Dashboard() {
   const [toast, setToast] = useState("");
   useEffect(() => { if (!toast) return; const timeout = window.setTimeout(() => setToast(""), 2400); return () => window.clearTimeout(timeout); }, [toast]);
 
-  const date = dateLabel;
+  const localDateKey = getLocalDateKey();
+  const { data: progressData, preferences } = useProgressData();
+  const dailyProgress = calculateDailyProgress(localDateKey, progressData, preferences);
+  const date = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
   const completedTasks = tasks.filter((task) => task.done).length;
   const activeHabits = phaseHabits.filter((habit) => !habit.archived);
   const completedHabits = activeHabits.filter((habit) => habit.history[localDateKey] === "done").length;
-  const completion = Math.round(((completedTasks + completedHabits) / Math.max(1, tasks.length + activeHabits.length)) * 100);
+  const scoreTasks = dailyProgress.breakdown.find((item) => item.category === "tasks")?.completed ?? completedTasks;
+  const scoreHabits = dailyProgress.breakdown.find((item) => item.category === "habits")?.completed ?? completedHabits;
+  const completion = dailyProgress.score ?? 0;
   function addItem() {
     const title = newTitle.trim(); if (!title) return;
     if (modal === "task") setTasks((items) => [...items, { id: Date.now(), title, time: "Anytime", priority: "Medium", done: false }]);
@@ -81,6 +86,7 @@ export function Dashboard() {
   function selectNavigation(label: string) { setActive(label); if (label !== "Dashboard") setToast(`${label} view selected`); }
 
   return <div className="min-h-screen bg-background lg:grid lg:grid-cols-[244px_minmax(0,1fr)]">
+    <AppearanceController />
     <aside className="fixed inset-y-0 left-0 z-30 hidden w-[244px] flex-col border-r border-border bg-[#fcfbf9] px-4 py-6 lg:flex">
       <a href="#main" className="mb-9 flex items-center gap-3 px-2" aria-label="My Planner dashboard">
         <span className="grid size-9 place-items-center rounded-xl bg-[#778a70] text-white"><Leaf size={19} /></span>
@@ -108,12 +114,12 @@ export function Dashboard() {
       <main id="main" className="mx-auto max-w-[1440px] px-5 pb-28 pt-7 sm:px-8 sm:pt-9 lg:px-11 lg:pb-10 lg:pt-9">
         {active === "Dashboard" ? <>
         <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
-          <div><p className="mb-1.5 text-[12px] font-medium tracking-wide text-[#7b8876]">{date}</p><h1 className="serif-heading text-[34px] leading-none sm:text-[40px]">Good morning, Alex <span className="text-[27px]">☀️</span></h1><p className="mt-3 text-[13px] text-muted-foreground">A gentle reminder: you’re allowed to grow at your own pace.</p></div>
+          <div><p className="mb-1.5 text-[12px] font-medium tracking-wide text-[#7b8876]">{date}</p><h1 className="serif-heading flex items-center gap-2 text-[34px] leading-none sm:text-[40px]">Good morning, Alex <Sun size={24} className="text-[#b39a5a]" /></h1><p className="mt-3 text-[13px] text-muted-foreground">A gentle reminder: you’re allowed to grow at your own pace.</p></div>
           <div className="relative hidden sm:block"><button onClick={() => setMenuOpen((open) => !open)} className="flex h-10 items-center gap-2 rounded-xl border border-border bg-white px-3.5 text-[12px] font-medium text-[#55554f] soft-shadow"><CalendarDays size={15} className="text-[#879581]" /> Today <ChevronDown size={14} /></button>{menuOpen && <div className="absolute right-0 top-12 z-30 w-40 rounded-xl border border-border bg-white p-1.5 soft-shadow">{["Today", "This week", "This month"].map((item) => <button key={item} onClick={() => { setMenuOpen(false); setToast(`${item} view selected`); }} className="w-full rounded-lg px-3 py-2 text-left text-xs hover:bg-[#f5f4f0]">{item}</button>)}</div>}</div>
         </div>
 
         <section className="grid gap-4">
-          <DailyProgress completion={completion} completedTasks={completedTasks} completedHabits={completedHabits} remaining={tasks.filter((task) => !task.done).length} />
+          <DailyProgress completion={completion} completedTasks={scoreTasks} completedHabits={scoreHabits} remaining={tasks.filter((task) => !task.done).length} />
         </section>
 
         <section className="mt-4 grid gap-4 xl:grid-cols-[1.2fr_.8fr]">
@@ -141,7 +147,7 @@ function SidebarNavigation({ active, onSelect }: { active: string; onSelect: (la
 function MobileNavigation({ active, onSelect }: { active: string; onSelect: (label: string) => void }) {
   const [moreOpen, setMoreOpen] = useState(false);
   const items = [{ label: "Dashboard", icon: House }, { label: "Calendar", icon: CalendarDays }, { label: "Tasks", icon: ListTodo }, { label: "Habits", icon: Sparkles }, { label: "More", icon: Menu }];
-  const moreItems = ["Deadlines", "Projects", "Health", "Fitness", "Journal", "Goals", "Studies & Work", "Finance", "Personal Growth", "Settings"];
+  const moreItems = ["Deadlines", "Projects", "Health", "Fitness", "Journal", "Goals", "Studies & Work", "Finance", "Personal Growth", "Statistics", "Settings"];
   return <><nav aria-label="Mobile navigation" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-white/95 px-1 pb-[max(env(safe-area-inset-bottom),8px)] pt-2 backdrop-blur-lg lg:hidden">{items.map(({ label, icon: Icon }) => <button key={label} onClick={() => label === "More" ? setMoreOpen((open) => !open) : onSelect(label)} aria-current={active === label ? "page" : undefined} aria-expanded={label === "More" ? moreOpen : undefined} className={`flex min-h-12 flex-col items-center justify-center gap-1 text-[9px] ${active === label ? "font-semibold text-[#64765e]" : "text-[#93918c]"}`}><Icon size={18} strokeWidth={active === label ? 2.2 : 1.7} />{label}</button>)}</nav>{moreOpen && <div className="fixed inset-x-3 bottom-[76px] z-40 grid grid-cols-2 gap-1 rounded-2xl border border-border bg-white p-2 soft-shadow lg:hidden">{moreItems.map((label) => <button key={label} onClick={() => { onSelect(label); setMoreOpen(false); }} className={`rounded-xl px-3 py-2.5 text-left text-[10px] ${active === label ? "bg-[#e8ede5] font-semibold text-[#52634c]" : "text-[#777771] hover:bg-[#f3f2ee]"}`}>{label}</button>)}</div>}</>;
 }
 

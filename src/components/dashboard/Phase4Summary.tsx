@@ -4,8 +4,9 @@ import { ArrowRight, BookOpen, CalendarDays, CircleDollarSign, Target } from "lu
 import { seedFinance, seedGoals, seedGrowth, seedStudy } from "@/components/workspace/Phase4Workspace";
 import type { FinanceData, FocusTimerState, GrowthData, PlannerGoal, StudyData } from "@/lib/phase4-types";
 import { useLocalStorageState } from "@/lib/use-local-storage";
+import { localDateKey } from "@/lib/progress";
 
-const today = "2026-12-20";
+const today = localDateKey();
 const startOfWeek = new Date(today + "T12:00:00");
 startOfWeek.setDate(startOfWeek.getDate() - 6);
 const weekStart = [startOfWeek.getFullYear(), String(startOfWeek.getMonth() + 1).padStart(2, "0"), String(startOfWeek.getDate()).padStart(2, "0")].join("-");
